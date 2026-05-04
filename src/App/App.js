@@ -149,6 +149,9 @@ const App = () => {
                         i18n.changeLanguage(args.settings.interfaceLanguage);
                     }
 
+                    if (args && args.settings && typeof args.settings.interfaceScale === 'number') {
+                        shell.scaleInterface(args.settings.interfaceScale);
+                    }
                     if (args?.settings?.gamepadSupport !== undefined) {
                         setGamepadSupportEnabled(args.settings.gamepadSupport);
                     }
@@ -166,6 +169,9 @@ const App = () => {
                 i18n.changeLanguage(state.profile.settings.interfaceLanguage);
             }
 
+            if (state && state.profile && state.profile.settings && typeof state.profile.settings.interfaceScale === 'number') {
+                shell.scaleInterface(state.profile.settings.interfaceScale);
+            }
             if (typeof state.profile.settings.gamepadSupport === 'boolean') {
                 setGamepadSupportEnabled(state.profile.settings.gamepadSupport);
             }
