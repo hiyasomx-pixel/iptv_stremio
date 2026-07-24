@@ -2,8 +2,9 @@
 
 const React = require('react');
 const { useCore } = require('stremio/core');
+const { bufferRunwaySeconds, isKeepingUp, deriveStreamQuality } = require('./streamQuality');
 
-const useStatistics = (player, streamingServer) => {
+const useStatistics = (player, streamingServer, video) => {
     const core = useCore();
 
     const [progress, setProgress] = React.useState(0);
@@ -50,6 +51,29 @@ const useStatistics = (player, streamingServer) => {
             :
             0;
     }, [statistics]);
+
+    const ready = React.useMemo(() => {
+        if (!statistics) {
+            return false;
+        }
+        return !statistics.infoHash || `${statistics.infoHash}`.toLowerCase() === `${infoHash}`.toLowerCase();
+    }, [statistics, infoHash]);
+
+    const cached = React.useMemo(() => {
+        return !!statistics && statistics.streamProgress >= 1;
+    }, [statistics]);
+
+    const bufferRunway = React.useMemo(() => {
+        return bufferRunwaySeconds(video.state.buffered, video.state.time, video.state.playbackSpeed);
+    }, [video.state.buffered, video.state.time, video.state.playbackSpeed]);
+
+    const keepingUp = React.useMemo(() => {
+        return isKeepingUp(statistics?.downloadSpeed, statistics?.streamLen, video.state.duration, video.state.playbackSpeed);
+    }, [statistics, video.state.duration, video.state.playbackSpeed]);
+
+    const quality = React.useMemo(() => {
+        return deriveStreamQuality({ ready, cached, bufferRunway, keepingUp });
+    }, [ready, cached, bufferRunway, keepingUp]);
 
     React.useEffect(() => {
         statistics && setProgress(() => {
@@ -99,6 +123,10 @@ const useStatistics = (player, streamingServer) => {
         speed,
         completed,
         progress,
+        quality: quality.status,
+        qualityReason: quality.reason,
+        bufferRunway,
+        keepingUp,
     };
 };
 
